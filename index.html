@@ -1,0 +1,633 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora NPT (Fiel à Planilha)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .input-group {
+            @apply flex items-center gap-2;
+        }
+        .form-label {
+            @apply text-sm font-medium text-gray-600 w-24 text-right;
+        }
+        .form-input {
+            @apply bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block w-full p-1.5;
+        }
+        .form-select {
+            @apply bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block w-full p-1.5;
+        }
+        .output-field {
+            @apply p-1.5 bg-slate-100 text-gray-800 font-medium text-sm rounded-md text-center flex items-center justify-center;
+        }
+        .card {
+            @apply bg-white p-4 rounded-lg shadow-md border border-gray-200/80;
+        }
+        .table-header {
+            @apply px-2 py-2 bg-slate-100 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider;
+        }
+        .table-cell {
+            @apply px-2 py-2 whitespace-nowrap text-sm text-gray-700 text-center;
+        }
+        .ref-title {
+            @apply font-semibold text-gray-700 text-sm mb-1;
+        }
+        .ref-item {
+            @apply text-sm text-gray-600;
+        }
+        .copy-button {
+            @apply py-2 px-6 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200;
+        }
+        .copy-button-secondary {
+            @apply w-full mt-3 py-1.5 px-3 bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-colors duration-200;
+        }
+        .quality-item {
+            @apply flex justify-between items-center;
+        }
+        .quality-label {
+             @apply text-sm font-medium text-gray-700;
+        }
+        .quality-value-wrapper {
+            @apply flex items-center gap-2;
+        }
+        .quality-ref {
+            @apply text-xs text-gray-500 w-24 text-right;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+
+    <div id="main-content" class="max-w-screen-xl mx-auto space-y-6">
+        <header class="text-center">
+            <h1 class="text-2xl font-bold text-gray-800">DR.THALES CHATEAUBRIAND - MÉDICO INTENSIVISTA</h1>
+            <p class="text-lg text-gray-600">Calculadora de Nutrição Parenteral Total (NPT)</p>
+        </header>
+
+        <!-- Painel Principal -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Coluna Esquerda (Interativa) -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Parâmetros e Macros -->
+                    <div class="space-y-4">
+                        <div class="card space-y-3" id="npt-form">
+                            <h3 class="font-bold text-lg text-gray-700">Parâmetros Gerais</h3>
+                            <div class="input-group">
+                                <label for="peso" class="form-label">Peso (kg)</label>
+                                <input type="number" id="peso" class="form-input" value="80">
+                            </div>
+                            <div class="input-group">
+                                <label for="kcal-kg" class="form-label">Kcal/kg</label>
+                                <input type="number" id="kcal-kg" class="form-input" value="25">
+                                <div class="output-field w-full" id="kcal-d">2000 KCAL/D</div>
+                            </div>
+                            <div class="input-group">
+                                <label for="ptn-kg" class="form-label">G PTN/kg</label>
+                                <input type="number" id="ptn-kg" class="form-input" value="2">
+                                <div class="output-field w-full" id="ptn-d">160 G PTN/D</div>
+                            </div>
+                            <div class="input-group">
+                                <label for="lip-kg" class="form-label">G LIP/kg</label>
+                                <input type="number" id="lip-kg" class="form-input" value="1">
+                                <div class="output-field w-full" id="lip-d">80 G LIP/D</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 class="font-bold text-lg text-gray-700 mb-2">Macronutrientes</h3>
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-sm text-gray-500">
+                                        <th>Componente</th>
+                                        <th class="text-center">Gramas</th>
+                                        <th class="text-center">Volume (ml)</th>
+                                        <th class="text-center">Kcal</th>
+                                        <th class="text-center">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="font-medium">AA 10%</td>
+                                        <td class="output-field" id="ptn-g">160.0</td>
+                                        <td class="output-field" id="ptn-ml">1600.0</td>
+                                        <td class="output-field" id="ptn-kcal">640.0</td>
+                                        <td class="output-field" id="ptn-perc">32.0%</td>
+                                    </tr>
+                                     <tr>
+                                        <td class="font-medium">Lipídios 20%</td>
+                                        <td class="output-field" id="lip-g">80.0</td>
+                                        <td class="output-field" id="lip-ml">400.0</td>
+                                        <td class="output-field" id="lip-kcal">800.0</td>
+                                        <td class="output-field" id="lip-perc">40.0%</td>
+                                    </tr>
+                                     <tr>
+                                        <td class="font-medium">Glicose 50%</td>
+                                        <td class="output-field" id="cho-g">164.7</td>
+                                        <td class="output-field" id="cho-ml">329.4</td>
+                                        <td class="output-field" id="cho-kcal">560.0</td>
+                                        <td class="output-field" id="cho-perc">28.0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Eletrólitos e Índices -->
+                    <div class="space-y-4">
+                        <div class="card space-y-2">
+                             <h3 class="font-bold text-lg text-gray-700">Eletrólitos & Oligoelementos</h3>
+                             <div class="grid grid-cols-3 gap-2 items-center">
+                                <div class="input-group col-span-1"><label class="text-sm font-medium text-gray-600">Na</label><input type="number" id="na-kg" class="form-input" value="1" step="0.1"><span class="text-xs text-gray-500">mEq/kg</span></div>
+                                <select id="na-source" class="form-select col-span-1"><option value="1.7">NaCl 10%</option><option value="3.4">NaCl 20%</option><option value="2">Acetato Na</option></select>
+                                <div class="input-group col-span-1"><input type="number" id="na-ml" class="form-input" step="0.1"><span class="text-xs text-gray-500">ml</span></div>
+                             </div>
+                             <div class="grid grid-cols-3 gap-2 items-center">
+                                <div class="input-group col-span-1"><label class="text-sm font-medium text-gray-600">K</label><input type="number" id="k-kg" class="form-input" value="1" step="0.1"><span class="text-xs text-gray-500">mEq/kg</span></div>
+                                <select id="k-source" class="form-select col-span-1"><option value="2.6">KCl 19.4%</option><option value="2">Acetato K</option></select>
+                                <div class="input-group col-span-1"><input type="number" id="k-ml" class="form-input" step="0.1"><span class="text-xs text-gray-500">ml</span></div>
+                             </div>
+                             <div class="grid grid-cols-3 gap-2 items-center">
+                                <div class="input-group col-span-1"><label class="text-sm font-medium text-gray-600">Ca</label><input type="number" id="ca-dia" class="form-input" value="15" step="1"><span class="text-xs text-gray-500">mEq/dia</span></div>
+                                <select id="ca-source" class="form-select col-span-1"><option value="0.5">Gluc. Ca 10%</option></select>
+                                <div class="input-group col-span-1"><input type="number" id="ca-ml" class="form-input" step="0.1"><span class="text-xs text-gray-500">ml</span></div>
+                             </div>
+                             <div class="grid grid-cols-3 gap-2 items-center">
+                                <div class="input-group col-span-1"><label class="text-sm font-medium text-gray-600">Mg</label><input type="number" id="mg-dia" class="form-input" value="15" step="1"><span class="text-xs text-gray-500">mEq/dia</span></div>
+                                <select id="mg-source" class="form-select col-span-1"><option value="0.81">Sulf. Mg 10%</option><option value="4">Sulf. Mg 50%</option></select>
+                                <div class="input-group col-span-1"><input type="number" id="mg-ml" class="form-input" step="0.1"><span class="text-xs text-gray-500">ml</span></div>
+                             </div>
+                             <div class="grid grid-cols-3 gap-2 items-center">
+                                <div class="input-group col-span-1"><label class="text-sm font-medium text-gray-600">P</label><input type="number" id="fosfato-l" class="form-input" value="10" step="1"><span class="text-xs text-gray-500">mMol/L</span></div>
+                                <select id="fosfato-source" class="form-select col-span-1"><option value="2">Fosfato Orgânico</option><option value="fosf-k">Fosfato de K</option></select>
+                                <div class="output-field col-span-1" id="fosfato-ml">12.0 ml</div>
+                             </div>
+                             <p id="fosf-k-warning" class="text-xs text-blue-600 hidden">A fonte de Potássio (K) foi ajustada para compensar o K fornecido pelo Fosfato de Potássio.</p>
+                             <div class="pt-4"><div class="input-group"><label for="agua-kg" class="form-label">Água (ml/kg)</label><input type="number" id="agua-kg" class="form-input" value="30"><div class="output-field w-full" id="agua-d">2400 ml/dia</div></div></div>
+                        </div>
+                        <div class="card space-y-3">
+                            <h3 class="font-bold text-lg text-gray-700">Índices de Qualidade</h3>
+                            <div class="quality-item">
+                                <p class="quality-label">VIG (mg/kg/min)</p>
+                                <div class="quality-value-wrapper">
+                                    <span class="quality-ref">(Ideal: 2-4)</span>
+                                    <div class="output-field w-24" id="vig">1.43</div>
+                                </div>
+                            </div>
+                            <div class="quality-item">
+                                <p class="quality-label">Kcal não-ptn / g N</p>
+                                <div class="quality-value-wrapper">
+                                    <span class="quality-ref">(Ideal: 80-120)</span>
+                                    <div class="output-field w-24" id="kcal-nptn-gn">53.13</div>
+                                </div>
+                            </div>
+                            <div class="quality-item">
+                                <p class="quality-label">Osmolaridade (mOsm/L)</p>
+                                <div class="quality-value-wrapper">
+                                    <div class="output-field w-24" id="osmolaridade">1861</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 text-right">Ideal < 900 mOsm/L para acesso periférico</p>
+                            <div class="flex justify-between items-center pt-2">
+                                <p class="text-sm font-bold">Volume Total (ml)</p>
+                                <div class="output-field w-28 bg-blue-100 text-blue-800 font-bold" id="volume-total">2452.1</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Action Buttons Section -->
+                <div class="pt-4 flex justify-start gap-4">
+                    <button id="copy-prescription-button" class="copy-button">Copiar Prescrição</button>
+                </div>
+            </div>
+
+            <!-- Coluna Direita (Referência) -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="card">
+                    <h3 class="font-bold text-lg text-gray-700 mb-2">Recomendações</h3>
+                    <ul class="space-y-1">
+                        <li class="ref-item flex justify-between"><span>Sódio (Na):</span> <span>1 a 2 mEq/kg</span></li>
+                        <li class="ref-item flex justify-between"><span>Potássio (K):</span> <span>1 a 2 mEq/kg</span></li>
+                        <li class="ref-item flex justify-between"><span>Cloro (Cl):</span> <span>30 a 60 mEq/l</span></li>
+                        <li class="ref-item flex justify-between"><span>Cálcio (Ca):</span> <span>10 a 15 mEq/dia</span></li>
+                        <li class="ref-item flex justify-between"><span>Fósforo (P):</span> <span>10 a 15 mMol/l</span></li>
+                        <li class="ref-item flex justify-between"><span>Magnésio (Mg):</span> <span>10 a 30 mEq/dia</span></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 class="font-bold text-lg text-gray-700 mb-2">Tabela de Referência Rápida</h3>
+                     <table class="w-full text-center">
+                        <thead>
+                            <tr>
+                                <th class="table-header" rowspan="2">% da Meta</th>
+                                <th class="table-header" colspan="2">PTN</th>
+                                <th class="table-header" colspan="2">LIP</th>
+                                <th class="table-header" colspan="2">CHO</th>
+                            </tr>
+                            <tr>
+                                <th class="table-header">g</th>
+                                <th class="table-header">ml</th>
+                                <th class="table-header">g</th>
+                                <th class="table-header">ml</th>
+                                <th class="table-header">g</th>
+                                <th class="table-header">ml</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quick-table-body">
+                           <!-- Rows will be generated by JS -->
+                        </tbody>
+                     </table>
+                     <button id="copy-table-button" class="copy-button-secondary">Copiar Tabela</button>
+                </div>
+                <div class="card">
+                     <h3 class="font-bold text-lg text-gray-700 mb-2">Referências de Soluções</h3>
+                     <div class="space-y-3">
+                        <div>
+                            <p class="ref-title">Soluções Comerciais Típicas:</p>
+                            <ul class="list-disc list-inside space-y-1 pl-1">
+                                <li class="ref-item">Aminoácidos 10% = 10 g/100 mL</li>
+                                <li class="ref-item">Glicose 50% = 50 g/100 mL (glicose dihidratada 3,4 kcal/g)</li>
+                                <li class="ref-item">Emulsão lipídica 20% = 20 g/100 mL</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="ref-title">Apresentação Eletrólitos:</p>
+                            <ul class="list-disc list-inside space-y-1 pl-1">
+                                <li class="ref-item">NaCl 10%: 1.7 mEq/ml</li>
+                                <li class="ref-item">NaCl 20%: 3.4 mEq/ml</li>
+                                <li class="ref-item">KCl 19.4%: 2.6 mEq/ml</li>
+                                <li class="ref-item">Sulf. Mg 10%: 0.81 mEq/ml</li>
+                                <li class="ref-item">Sulf. Mg 50%: 4 mEq/ml</li>
+                                <li class="ref-item">Fosf. de K: 2 mEq K⁺ + 2 mMol PO₄ / ml</li>
+                                <li class="ref-item">Acetato de Na: 2 mEq/ml</li>
+                                <li class="ref-item">Acetato de K: 2 mEq/ml</li>
+                                <li class="ref-item">Fosfato Orgânico: 2 mMol/ml</li>
+                                <li class="ref-item">Gluc. de Ca 10%: 0.5 mEq/ml</li>
+                            </ul>
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = {
+                // Inputs
+                peso: document.getElementById('peso'),
+                kcalKg: document.getElementById('kcal-kg'),
+                ptnKg: document.getElementById('ptn-kg'),
+                lipKg: document.getElementById('lip-kg'),
+                aguaKg: document.getElementById('agua-kg'),
+                naKg: document.getElementById('na-kg'),
+                kKg: document.getElementById('k-kg'),
+                caDia: document.getElementById('ca-dia'),
+                mgDia: document.getElementById('mg-dia'),
+                fosfatoL: document.getElementById('fosfato-l'),
+                naMl: document.getElementById('na-ml'),
+                kMl: document.getElementById('k-ml'),
+                caMl: document.getElementById('ca-ml'),
+                mgMl: document.getElementById('mg-ml'),
+                naSource: document.getElementById('na-source'),
+                kSource: document.getElementById('k-source'),
+                caSource: document.getElementById('ca-source'),
+                mgSource: document.getElementById('mg-source'),
+                fosfatoSource: document.getElementById('fosfato-source'),
+                // Outputs
+                kcalD: document.getElementById('kcal-d'),
+                ptnD: document.getElementById('ptn-d'),
+                lipD: document.getElementById('lip-d'),
+                aguaD: document.getElementById('agua-d'),
+                ptnG: document.getElementById('ptn-g'),
+                ptnMl: document.getElementById('ptn-ml'),
+                ptnKcal: document.getElementById('ptn-kcal'),
+                ptnPerc: document.getElementById('ptn-perc'),
+                lipG: document.getElementById('lip-g'),
+                lipMl: document.getElementById('lip-ml'),
+                lipKcal: document.getElementById('lip-kcal'),
+                lipPerc: document.getElementById('lip-perc'),
+                choG: document.getElementById('cho-g'),
+                choMl: document.getElementById('cho-ml'),
+                choKcal: document.getElementById('cho-kcal'),
+                choPerc: document.getElementById('cho-perc'),
+                fosfatoMl: document.getElementById('fosfato-ml'),
+                vig: document.getElementById('vig'),
+                kcalNptnGn: document.getElementById('kcal-nptn-gn'),
+                osmolaridade: document.getElementById('osmolaridade'),
+                volumeTotal: document.getElementById('volume-total'),
+                quickTableBody: document.getElementById('quick-table-body'),
+                fosfKWarning: document.getElementById('fosf-k-warning'),
+                copyPrescriptionButton: document.getElementById('copy-prescription-button'),
+                copyTableButton: document.getElementById('copy-table-button'),
+            };
+
+            let prescriptionData = {};
+
+            const format = (value, decimals = 1) => (parseFloat(value) || 0).toFixed(decimals);
+
+            function applyColorCoding(element, value, low, ideal, high) {
+                element.classList.remove('bg-green-200', 'text-green-800', 'bg-yellow-200', 'text-yellow-800', 'bg-red-200', 'text-red-800', 'bg-slate-100');
+                if (value < low || value > high) {
+                    element.classList.add('bg-red-200', 'text-red-800');
+                } else if (value < ideal.min || value > ideal.max) {
+                    element.classList.add('bg-yellow-200', 'text-yellow-800');
+                } else {
+                    element.classList.add('bg-green-200', 'text-green-800');
+                }
+            }
+
+
+            function calculateAll(sourceId = null) {
+                const peso = parseFloat(elements.peso.value) || 0;
+                
+                // --- 1. Macronutrient Calculations ---
+                const kcalKg = parseFloat(elements.kcalKg.value) || 0;
+                const ptnKg = parseFloat(elements.ptnKg.value) || 0;
+                const lipKg = parseFloat(elements.lipKg.value) || 0;
+                const aguaKg = parseFloat(elements.aguaKg.value) || 0;
+
+                const totalKcal = peso * kcalKg;
+                const totalPtnG = peso * ptnKg;
+                const totalLipG = peso * lipKg;
+
+                const KCAL_PER_G_PTN = 4;
+                const KCAL_PER_G_LIP = 10;
+                const KCAL_PER_G_CHO = 3.4;
+
+                const ptnKcal = totalPtnG * KCAL_PER_G_PTN;
+                const lipKcal = totalLipG * KCAL_PER_G_LIP;
+                const choKcal = totalKcal > 0 ? totalKcal - ptnKcal - lipKcal : 0;
+                const totalChoG = choKcal > 0 ? choKcal / KCAL_PER_G_CHO : 0;
+
+                const ptnMl = totalPtnG * 10;
+                const lipMl = totalLipG * 5;
+                const choMl = totalChoG * 2;
+                
+                const macroMl = ptnMl + lipMl + choMl;
+
+                // --- 2. Electrolyte Calculations ---
+                let electrolyteValues = {};
+                const electrolytes = {
+                    na: { unit: 'kg', input: elements.naKg },
+                    k: { unit: 'kg', input: elements.kKg },
+                    ca: { unit: 'dia', input: elements.caDia },
+                    mg: { unit: 'dia', input: elements.mgDia }
+                };
+
+                for (const [key, config] of Object.entries(electrolytes)) {
+                    const unitInput = config.input;
+                    const mlInput = elements[`${key}Ml`];
+                    const sourceInput = elements[`${key}Source`];
+                    const sourceConc = parseFloat(sourceInput.value) || 0;
+                    
+                    let unitValue, mlValue, totalMeq;
+
+                    if (sourceId === mlInput.id) {
+                        mlValue = parseFloat(mlInput.value) || 0;
+                        totalMeq = mlValue * sourceConc;
+                        if (config.unit === 'kg' && peso > 0) {
+                            unitValue = totalMeq / peso;
+                        } else {
+                            unitValue = totalMeq;
+                        }
+                        unitInput.value = format(unitValue, 2);
+                    } else {
+                        unitValue = parseFloat(unitInput.value) || 0;
+                        if (config.unit === 'kg') {
+                            totalMeq = unitValue * peso;
+                        } else {
+                            totalMeq = unitValue;
+                        }
+                        mlValue = sourceConc > 0 ? totalMeq / sourceConc : 0;
+                        mlInput.value = format(mlValue, 1);
+                    }
+                    electrolyteValues[key] = { ml: mlValue, totalMeq: totalMeq };
+                }
+                
+                const baseVolumeMl = macroMl + electrolyteValues.na.ml + electrolyteValues.k.ml + electrolyteValues.ca.ml + electrolyteValues.mg.ml;
+                const pTargetConcL = parseFloat(elements.fosfatoL.value) || 0;
+                const pSourceVal = elements.fosfatoSource.value;
+                const pSourceConcMl = pSourceVal === 'fosf-k' ? 2 : (parseFloat(pSourceVal) || 0);
+
+                let pTotalMmol = 0;
+                if (1 - (pTargetConcL / (1000 * pSourceConcMl)) > 0) {
+                    pTotalMmol = (pTargetConcL * baseVolumeMl / 1000) / (1 - pTargetConcL / (1000 * pSourceConcMl));
+                }
+                
+                const pMl = pSourceConcMl > 0 ? pTotalMmol / pSourceConcMl : 0;
+                elements.fosfatoMl.textContent = format(pMl, 1);
+                electrolyteValues.fosfato = { ml: pMl, totalMeq: pTotalMmol };
+
+                elements.fosfKWarning.classList.add('hidden');
+                if (pSourceVal === 'fosf-k') {
+                    const kProvidedByPhosphate = pTotalMmol;
+                    const totalKMeqNeeded = (parseFloat(elements.kKg.value) || 0) * peso;
+                    const kMeqToAddAsKCl = totalKMeqNeeded - kProvidedByPhosphate;
+                    const kSourceConc = parseFloat(elements.kSource.value) || 0;
+                    const kMlCalculated = kSourceConc > 0 && kMeqToAddAsKCl > 0 ? kMeqToAddAsKCl / kSourceConc : 0;
+                    elements.kMl.value = format(kMlCalculated, 1);
+                    electrolyteValues.k.ml = kMlCalculated;
+                    elements.fosfKWarning.classList.remove('hidden');
+                }
+
+                const electrolytesMl = Object.values(electrolyteValues).reduce((sum, val) => sum + val.ml, 0);
+                const volumeTotal = macroMl + electrolytesMl;
+
+                // --- 3. Indices and Quality ---
+                const kcalNaoPtn = lipKcal + choKcal;
+                const gN = totalPtnG / 6.25;
+                const kcalNptnGn = gN > 0 ? kcalNaoPtn / gN : 0;
+                const vig = peso > 0 ? (totalChoG * 1000) / (peso * 1440) : 0;
+
+                const osmolAA = totalPtnG * 10;
+                const osmolGlicose = totalChoG * 5;
+                const osmolNa = electrolyteValues.na.totalMeq * 2;
+                const osmolK = ((parseFloat(elements.kKg.value) || 0) * peso) * 2;
+                const osmolCa = electrolyteValues.ca.totalMeq * 1.5;
+                const osmolMg = electrolyteValues.mg.totalMeq * 1;
+                const osmolFosfato = electrolyteValues.fosfato.totalMeq * 2;
+                const totalOsmoles = osmolAA + osmolGlicose + osmolNa + osmolK + osmolCa + osmolMg + osmolFosfato;
+                const volumeLitros = volumeTotal > 0 ? volumeTotal / 1000 : 0;
+                const osmolaridade = volumeLitros > 0 ? totalOsmoles / volumeLitros : 0;
+                
+                // --- 4. Update UI ---
+                elements.kcalD.textContent = `${format(totalKcal, 0)} KCAL/D`;
+                elements.ptnD.textContent = `${format(totalPtnG, 0)} G PTN/D`;
+                elements.lipD.textContent = `${format(totalLipG, 0)} G LIP/D`;
+                elements.aguaD.textContent = `${format(aguaKg * peso, 0)} ml/dia`;
+
+                elements.ptnG.textContent = format(totalPtnG);
+                elements.ptnMl.textContent = format(ptnMl);
+                elements.ptnKcal.textContent = format(ptnKcal);
+                elements.ptnPerc.textContent = `${format(totalKcal > 0 ? (ptnKcal / totalKcal) * 100 : 0)}%`;
+                elements.lipG.textContent = format(totalLipG);
+                elements.lipMl.textContent = format(lipMl);
+                elements.lipKcal.textContent = format(lipKcal);
+                elements.lipPerc.textContent = `${format(totalKcal > 0 ? (lipKcal / totalKcal) * 100 : 0)}%`;
+                elements.choG.textContent = format(totalChoG);
+                elements.choMl.textContent = format(choMl);
+                elements.choKcal.textContent = format(choKcal, 0);
+                elements.choPerc.textContent = `${format(totalKcal > 0 ? (choKcal / totalKcal) * 100 : 0)}%`;
+
+                elements.vig.textContent = format(vig, 2);
+                elements.kcalNptnGn.textContent = format(kcalNptnGn, 2);
+                elements.osmolaridade.textContent = format(osmolaridade, 0);
+                elements.volumeTotal.textContent = format(volumeTotal, 1);
+                
+                applyColorCoding(elements.vig, vig, 1.5, {min: 2, max: 4}, 5);
+                applyColorCoding(elements.kcalNptnGn, kcalNptnGn, 70, {min: 80, max: 120}, 130);
+                
+                elements.osmolaridade.classList.remove('bg-red-200', 'text-red-800', 'bg-slate-100');
+                if (osmolaridade > 900) {
+                     elements.osmolaridade.classList.add('bg-red-200', 'text-red-800');
+                } else {
+                     elements.osmolaridade.classList.add('bg-slate-100');
+                }
+
+                prescriptionData = {
+                    peso, totalKcal: format(totalKcal, 0),
+                    totalPtnG: format(totalPtnG, 1), ptnMl: format(ptnMl, 1),
+                    totalLipG: format(totalLipG, 1), lipMl: format(lipMl, 1),
+                    totalChoG: format(totalChoG, 1), choMl: format(choMl, 1),
+                    naMl: format(elements.naMl.value, 1), kMl: format(elements.kMl.value, 1), caMl: format(elements.caMl.value, 1),
+                    mgMl: format(elements.mgMl.value, 1), fosfatoMl: format(pMl, 1),
+                    volumeTotal: format(volumeTotal, 1),
+                    vig: format(vig, 2),
+                    kcalNptnGn: format(kcalNptnGn, 2),
+                    osmolaridade: format(osmolaridade, 0),
+                    aguaTotal: format(aguaKg * peso, 0)
+                };
+
+                // --- 5. Populate Quick Reference Table ---
+                populateQuickReferenceTable(totalPtnG, ptnMl, totalLipG, lipMl, totalChoG, choMl);
+            }
+            
+            function populateQuickReferenceTable(ptnG100, ptnMl100, lipG100, lipMl100, choG100, choMl100) {
+                const percentages = [0.25, 0.50, 0.75, 1.00];
+                elements.quickTableBody.innerHTML = '';
+
+                percentages.forEach(p => {
+                    const row = `
+                        <tr class="border-t">
+                            <td class="table-cell font-bold">${p * 100}%</td>
+                            <td class="table-cell">${format(ptnG100 * p, 1)}</td>
+                            <td class="table-cell">${format(ptnMl100 * p, 1)}</td>
+                            <td class="table-cell">${format(lipG100 * p, 1)}</td>
+                            <td class="table-cell">${format(lipMl100 * p, 1)}</td>
+                            <td class="table-cell">${format(choG100 * p, 1)}</td>
+                            <td class="table-cell">${format(choMl100 * p, 1)}</td>
+                        </tr>
+                    `;
+                    elements.quickTableBody.innerHTML += row;
+                });
+            }
+
+            function generatePrescriptionText() {
+                const {
+                    peso, totalKcal, totalPtnG, ptnMl, totalLipG, lipMl, totalChoG, choMl,
+                    naMl, kMl, caMl, mgMl, fosfatoMl, volumeTotal, vig, kcalNptnGn, osmolaridade, aguaTotal
+                } = prescriptionData;
+
+                return `PRESCRIÇÃO DE NUTRIÇÃO PARENTERAL TOTAL (NPT)
+--------------------------------------------------
+Paciente com ${peso} kg
+
+== OFERTA NUTRICIONAL ==
+- Kcal Totais: ${totalKcal} kcal/dia
+- Hidratação: ${aguaTotal} ml/dia
+- Volume Total da NPT: ${volumeTotal} ml
+
+== COMPOSIÇÃO DA NPT ==
+- Aminoácidos 10%: ${ptnMl} ml (${totalPtnG} g)
+- Lipídios 20%: ${lipMl} ml (${totalLipG} g)
+- Glicose 50%: ${choMl} ml (${totalChoG} g)
+
+== ELETRÓLITOS E OLIGOELEMENTOS (Volumes a adicionar) ==
+- Sódio (Fonte: ${elements.naSource.options[elements.naSource.selectedIndex].text}): ${naMl} ml
+- Potássio (Fonte: ${elements.kSource.options[elements.kSource.selectedIndex].text}): ${kMl} ml
+- Cálcio (Fonte: ${elements.caSource.options[elements.caSource.selectedIndex].text}): ${caMl} ml
+- Magnésio (Fonte: ${elements.mgSource.options[elements.mgSource.selectedIndex].text}): ${mgMl} ml
+- Fósforo (Fonte: ${elements.fosfatoSource.options[elements.fosfatoSource.selectedIndex].text}): ${fosfatoMl} ml
+
+== ÍNDICES DE QUALIDADE ==
+- VIG (Taxa de Infusão de Glicose): ${vig} mg/kg/min
+- Relação Kcal não-proteica/gN: ${kcalNptnGn}
+- Osmolaridade Estimada: ${osmolaridade} mOsm/L
+--------------------------------------------------
+`;
+            }
+
+            function generateTableText() {
+                const tableBody = elements.quickTableBody;
+                const rows = tableBody.querySelectorAll('tr');
+                let text = "Tabela de Referência Rápida\n";
+                text += "% da Meta\tPTN (g)\tPTN (ml)\tLIP (g)\tLIP (ml)\tCHO (g)\tCHO (ml)\n";
+                text += "----------------------------------------------------------------------\n";
+
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const rowData = Array.from(cells).map(cell => cell.textContent.trim());
+                    text += rowData.join('\t') + '\n';
+                });
+                return text;
+            }
+            
+            function copyToClipboard(textGenerator, buttonElement, successText, originalText) {
+                const textToCopy = textGenerator();
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'absolute';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    buttonElement.textContent = successText;
+                    buttonElement.classList.replace('bg-blue-600', 'bg-green-600');
+                    buttonElement.classList.replace('hover:bg-blue-700', 'hover:bg-green-700');
+                    buttonElement.classList.replace('bg-gray-200', 'bg-green-600');
+                    buttonElement.classList.replace('hover:bg-gray-300', 'hover:bg-green-700');
+                } catch (err) {
+                    console.error('Falha ao copiar texto: ', err);
+                }
+                document.body.removeChild(textarea);
+
+                setTimeout(() => {
+                    buttonElement.textContent = originalText;
+                    buttonElement.classList.replace('bg-green-600', 'bg-blue-600');
+                    buttonElement.classList.replace('hover:bg-green-700', 'hover:bg-blue-700');
+                    if(originalText === 'Copiar Tabela') {
+                        buttonElement.classList.replace('bg-green-600', 'bg-gray-200');
+                        buttonElement.classList.replace('hover:bg-green-700', 'hover:bg-gray-300');
+                    }
+                }, 2000);
+            }
+
+            const allInputs = document.querySelectorAll('.form-input, .form-select');
+            allInputs.forEach(input => {
+                input.addEventListener('input', (event) => calculateAll(event.target.id));
+            });
+            
+            elements.copyPrescriptionButton.addEventListener('click', () => {
+                copyToClipboard(generatePrescriptionText, elements.copyPrescriptionButton, 'Copiado!', 'Copiar Prescrição');
+            });
+
+            elements.copyTableButton.addEventListener('click', () => {
+                copyToClipboard(generateTableText, elements.copyTableButton, 'Tabela Copiada!', 'Copiar Tabela');
+            });
+
+            // Run initial calculations
+            calculateAll();
+        });
+    </script>
+</body>
+</html>
